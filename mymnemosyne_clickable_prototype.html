@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MyMnemosyne – Clickable Prototype (MVP)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#f6f7fb; }
+    .screen { display: none; height: 100vh; padding: 24px; box-sizing: border-box; }
+    .visible { display: block; }
+    .phone {
+      width: 375px; height: 780px; margin: 16px auto; background:#fff; border: 2px solid #111; border-radius: 24px; 
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); position: relative; padding: 20px;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .xbtn { font-weight: 700; border: 1px solid #111; padding: 2px 8px; border-radius: 12px; cursor: pointer; user-select:none; }
+    .title { font-size: 14px; opacity: 0.65; }
+    .ai { text-align: center; margin-top: 24px; }
+    .avatar { width: 90px; height: 90px; border-radius: 50%; background: #e8ecff; border:1px solid #c7d0ff; margin: 0 auto 12px; }
+    .question { font-size: 18px; line-height: 1.35; margin: 8px 8px 16px; }
+    .progress { font-size: 12px; opacity: 0.6; margin-bottom: 8px;}
+    .recordBtn, .primaryBtn, .secondaryBtn {
+      display:block; width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid #111; background: #fff; cursor: pointer;
+      text-align:center; font-weight: 600; margin-top: 12px; user-select:none;
+    }
+    .primaryBtn { background: #111; color: #fff; }
+    .controls { position: absolute; bottom: 20px; left: 20px; right: 20px; }
+    .note { font-size: 12px; opacity: 0.7; text-align: center; margin-top: 8px; }
+    .recBox { height: 420px; border: 2px dashed #999; border-radius: 12px; display:flex; align-items:center; justify-content:center; margin: 16px 0 8px; }
+    .recDot { width:10px; height:10px; border-radius:50%; background:#e22; display:inline-block; margin-right:8px; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0.25; } }
+    .videoBox { height: 300px; border: 2px solid #111; border-radius: 12px; margin: 16px 0; display:flex; align-items:center; justify-content:center; background:#f2f2f2;}
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; background: #111; color:#fff; padding: 10px 14px; border-radius: 10px; opacity: 0; transition: opacity .25s ease; }
+    .toast.show { opacity: 1; }
+    .list { margin: 12px 0 100px; }
+    .item { border: 1px solid #111; border-radius: 12px; padding: 12px; margin-bottom: 8px; background:#fff; }
+    .tiny { font-size: 11px; opacity: 0.7; }
+    .linkrow { display:flex; gap: 10px; justify-content:center; margin-top: 8px; }
+    .linkrow a { font-size: 12px; color:#111; text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div id="welcome" class="screen visible">
+  <div class="phone">
+    <div class="topbar">
+      <div class="title">MyMnemosyne</div>
+      <div></div>
+    </div>
+    <div class="ai">
+      <div class="avatar"></div>
+      <h2>Welcome</h2>
+      <p style="opacity:.8">Hi, I’m here to help you remember yourself.<br/>I’ll ask a few questions. You can answer in video.</p>
+      <div class="controls">
+        <div class="primaryBtn" onclick="goAI()">Start</div>
+        <div class="note">Prototype hint: in the real app, you’d speak to the AI.<br>Here we click to simulate the flow.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ai" class="screen">
+  <div class="phone">
+    <div class="topbar">
+      <div class="xbtn" onclick="goSaved()">X</div>
+      <div class="title">Question</div>
+    </div>
+    <div class="ai">
+      <div class="avatar"></div>
+      <div class="progress" id="progress"></div>
+      <div class="question" id="questionText"></div>
+      <div class="linkrow">
+        <a onclick="aiRepeat()">Repeat</a>
+        <a onclick="aiClarify()">Clarify</a>
+        <a onclick="aiChange()">Change</a>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="primaryBtn" onclick="goRecord()">Record</div>
+      <div class="note">Speak naturally to the AI anytime (repeat / clarify / change).<br/>This prototype uses buttons to simulate that voice convo.</div>
+    </div>
+  </div>
+</div>
+
+<div id="record" class="screen">
+  <div class="phone">
+    <div class="topbar">
+      <div class="xbtn" onclick="goSaved()">X</div>
+      <div class="title">Recording</div>
+    </div>
+    <div class="recBox">
+      <div><span class="recDot"></span> Recording… (camera preview placeholder)</div>
+    </div>
+    <div class="note" id="timerNote">Time: <span id="timer">00:00</span></div>
+    <div class="controls">
+      <div class="secondaryBtn" onclick="stopRecording()">Stop</div>
+    </div>
+  </div>
+</div>
+
+<div id="review" class="screen">
+  <div class="phone">
+    <div class="topbar">
+      <div class="xbtn" onclick="goSaved()">X</div>
+      <div class="title">Review</div>
+    </div>
+    <div class="videoBox" id="videoBox">Your recorded answer (mock)</div>
+    <div class="controls">
+      <div class="secondaryBtn" onclick="previewVideo()">Preview</div>
+      <div class="secondaryBtn" onclick="retry()">Retry</div>
+      <div class="primaryBtn" onclick="saveAndNext()">Next</div>
+    </div>
+  </div>
+</div>
+
+<div id="saved" class="screen">
+  <div class="phone">
+    <div class="topbar">
+      <div class="xbtn" onclick="goAI()">Back</div>
+      <div class="title">Saved Recordings</div>
+    </div>
+    <div id="savedList" class="list"></div>
+    <div class="controls">
+      <div class="secondaryBtn" onclick="goAI()">Return to Questions</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mock questions
+  const QUESTIONS = [
+    "What’s something you’re grateful for today?",
+    "What felt most alive in you this week?",
+    "If you could give advice to your future self, what would it be?",
+    "What did you learn about yourself recently?",
+    "What story from today is worth remembering?"
+  ];
+  let qIndex = 0;
+  let saved = [];
+  let recStart = 0;
+  let recTicker = null;
+
+  function show(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+    document.getElementById(screenId).classList.add('visible');
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=> t.classList.remove('show'), 1200);
+  }
+
+  function goAI() {
+    show('ai');
+    updateQuestion();
+  }
+
+  function goRecord() {
+    show('record');
+    startTimer();
+  }
+
+  function stopRecording() {
+    stopTimer();
+    show('review');
+  }
+
+  function retry() {
+    toast('Recording discarded');
+    goRecord();
+  }
+
+  function previewVideo() {
+    toast('Playing your answer… (mock)');
+  }
+
+  function saveAndNext() {
+    const stamp = new Date().toLocaleString();
+    saved.push({ q: QUESTIONS[qIndex], time: stamp });
+    toast('Saved!');
+    qIndex = (qIndex + 1) % QUESTIONS.length;
+    setTimeout(()=> {
+      goAI();
+    }, 500);
+  }
+
+  function goSaved() {
+    renderSaved();
+    show('saved');
+  }
+
+  function renderSaved() {
+    const list = document.getElementById('savedList');
+    if (saved.length === 0) {
+      list.innerHTML = '<div class="item">No recordings yet.</div>';
+      return;
+    }
+    list.innerHTML = saved.map((s, i) => (
+      `<div class="item">
+        <div><strong>${i+1}.</strong> ${s.q}</div>
+        <div class="tiny">${s.time}</div>
+      </div>`
+    )).join('');
+  }
+
+  function updateQuestion() {
+    document.getElementById('progress').textContent = `Question ${qIndex+1} of ${QUESTIONS.length}`;
+    document.getElementById('questionText').textContent = QUESTIONS[qIndex];
+  }
+
+  // Simulated AI interactions
+  function aiRepeat() {
+    toast('Repeating the question');
+    // (In real app, AI would repeat via audio)
+  }
+  function aiClarify() {
+    toast('Clarifying…');
+    // (In real app, AI would expand or give an example)
+    document.getElementById('questionText').textContent = QUESTIONS[qIndex] + " (e.g., a small moment that made you smile)";
+  }
+  function aiChange() {
+    toast('New question');
+    qIndex = (qIndex + 1) % QUESTIONS.length;
+    updateQuestion();
+  }
+
+  // Timer logic for recording
+  function startTimer() {
+    recStart = Date.now();
+    const tEl = document.getElementById('timer');
+    recTicker = setInterval(()=>{
+      const delta = Math.floor((Date.now() - recStart) / 1000);
+      const m = String(Math.floor(delta/60)).padStart(2,'0');
+      const s = String(delta%60).padStart(2,'0');
+      tEl.textContent = `${m}:${s}`;
+    }, 250);
+  }
+  function stopTimer() {
+    clearInterval(recTicker);
+  }
+
+  // Initialize
+  show('welcome');
+</script>
+
+</body>
+</html>
